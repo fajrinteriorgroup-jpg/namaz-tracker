@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Namaz Tracker</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #edf5ef;
+  color: #164b35;
+  padding: 20px;
+}
+main {
+  max-width: 450px;
+  margin: 30px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+}
+label {
+  display: block;
+  padding: 18px;
+  margin: 10px 0;
+  background: #edf5ef;
+  border-radius: 10px;
+  cursor: pointer;
+}
+input {
+  margin-right: 12px;
+  accent-color: #164b35;
+}
+progress {
+  width: 100%;
+  accent-color: #164b35;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Namaz Tracker</h1>
+<p>Track your five daily prayers.</p>
+<p id="date"></p>
+<progress id="progress" value="0" max="5"></progress>
+<p id="status"></p>
+<div id="prayers"></div>
+</main>
+<script>
+const prayers = ["Fajr", "Zuhr", "Asr", "Maghrib", "Isha"];
+const today = new Date().toLocaleDateString("en-CA");
+const key = "namaz-" + today;
+let saved = JSON.parse(localStorage.getItem(key) || "{}");
+
+document.getElementById("date").textContent = today;
+
+function update() {
+  const count = prayers.filter(p => saved[p]).length;
+  document.getElementById("progress").value = count;
+  document.getElementById("status").textContent =
+    count + " of 5 prayers completed";
+  localStorage.setItem(key, JSON.stringify(saved));
+}
+
+prayers.forEach(prayer => {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = !!saved[prayer];
+  input.onchange = () => {
+    saved[prayer] = input.checked;
+    update();
+  };
+  label.append(input, prayer);
+  document.getElementById("prayers").append(label);
+});
+update();
+</script>
+</body>
+</html>
